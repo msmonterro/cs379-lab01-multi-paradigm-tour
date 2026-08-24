@@ -21,10 +21,43 @@ func computeStats(nums []int) (float64, float64, int) {
 	// - median: for an even count, average the two middle values of a SORTED copy.
 	// - mode: most frequent value; on a tie, the SMALLEST tied value.
 	// sort.Ints(sortedCopy) and a map[int]int frequency count will help.
-	var mean float64
-	var median float64
-	var mode int
-	return mean, median, mode
+	sum := 0
+for _, num := range nums {
+    sum += num
+}
+mean := float64(sum) / float64(len(nums))
+
+sortedCopy := make([]int, len(nums))
+copy(sortedCopy, nums)
+sort.Ints(sortedCopy)
+
+var median float64
+n := len(sortedCopy)
+
+if n%2 == 0 {
+    median = float64(sortedCopy[n/2-1]+sortedCopy[n/2]) / 2.0
+} else {
+    median = float64(sortedCopy[n/2])
+}
+
+counts := make(map[int]int)
+for _, num := range nums {
+    counts[num]++
+}
+
+maxCount := 0
+mode := 0
+first := true
+
+for num, count := range counts {
+    if first || count > maxCount || (count == maxCount && num < mode) {
+        maxCount = count
+        mode = num
+        first = false
+    }
+}
+
+return mean, median, mode
 }
 
 func main() {
@@ -48,3 +81,4 @@ func main() {
 	_ = sort.Ints // keep import used even before TODO is filled in
 	os.Exit(0)
 }
+

@@ -38,9 +38,50 @@ int main(int argc, char *argv[]) {
      * A sorted copy (via qsort + compare_ints) is useful for the median;
      * a simple O(n^2) frequency count is fine for mode at this input size.
      */
-    double mean = 0.0;
-    double median = 0.0;
-    int mode = 0;
+    double sum = 0.0;
+for (int i = 0; i < n; i++) {
+    sum += nums[i];
+}
+double mean = sum / n;
+
+int *sorted = malloc(n * sizeof(int));
+if (sorted == NULL) {
+    free(nums);
+    return 1;
+}
+
+for (int i = 0; i < n; i++) {
+    sorted[i] = nums[i];
+}
+
+qsort(sorted, n, sizeof(int), compare_ints);
+
+double median;
+if (n % 2 == 0) {
+    median = (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0;
+} else {
+    median = sorted[n / 2];
+}
+
+int mode = sorted[0];
+int max_count = 0;
+
+for (int i = 0; i < n; i++) {
+    int count = 0;
+
+    for (int j = 0; j < n; j++) {
+        if (nums[i] == nums[j]) {
+            count++;
+        }
+    }
+
+    if (count > max_count || (count == max_count && nums[i] < mode)) {
+        max_count = count;
+        mode = nums[i];
+    }
+}
+
+free(sorted);
 
     printf("Mean: %.2f\n", mean);
     printf("Median: %.2f\n", median);
